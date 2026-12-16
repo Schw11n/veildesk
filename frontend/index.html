@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VeilDesk — Confidential Sealed-Bid Trading Desk</title>
+<meta name="description" content="VeilDesk: sealed-bid auctions and an agent trading desk over fully homomorphic encryption. Bids, balances and reserves never appear in plaintext on chain.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6 L16 26 L28 6 L22 6 L16 17 L10 6 Z' fill='%232dd4bf'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 5 L16 27 L29 5 L22.5 5 L16 17.5 L9.5 5 Z" fill="url(#vg)"/>
+      <path d="M3 5 L9.5 5 L16 17.5 L16 27 Z" fill="#0b3b36" opacity="0.55"/>
+      <defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#818cf8"/>
+      </linearGradient></defs>
+    </svg>
+    <div class="brand-text">
+      <h1>VeilDesk</h1>
+      <p>Confidential sealed-bid trading desk</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge badge-mode" id="modeBadge">
+      <svg viewBox="0 0 16 16" class="ic"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      Local simulation (mock FHE)
+    </span>
+    <span class="badge badge-net">
+      <span class="dot dot-live"></span> BSC Testnet · Chain 97
+    </span>
+    <button class="btn btn-primary btn-sm" id="guidedBtn">
+      <svg viewBox="0 0 16 16" class="ic"><path d="M4 3 L12.5 8 L4 13 Z" fill="currentColor"/></svg>
+      Run guided demo
+    </button>
+  </div>
+</header>
+
+<div class="mode-banner" role="note">
+  <svg viewBox="0 0 16 16" class="ic"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v3.6M8 4.8v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  <span><strong>Local simulation (mock FHE)</strong> — identical flow to the BSC testnet deployment. Ciphertext handles, ACL-gated decryption and homomorphic ranking mirror the on-chain contracts; values live only in a local vault the UI never renders except through authorized decrypt actions.</span>
+</div>
+
+<!-- Guided-demo caption bar -->
+<div class="caption-bar" id="captionBar" hidden>
+  <div class="caption-step" id="captionStep">Step 1 / 6</div>
+  <div class="caption-text" id="captionText"></div>
+  <div class="caption-actions">
+    <button class="btn btn-ghost btn-sm" id="captionNext">Next step</button>
+    <button class="btn btn-ghost btn-sm" id="captionExit">Exit demo</button>
+  </div>
+  <div class="caption-progress"><div id="captionProgressFill"></div></div>
+</div>
+
+<main class="layout">
+
+  <!-- ══════════════ LEFT COLUMN ══════════════ -->
+  <div class="col">
+
+    <!-- Wallet -->
+    <section class="panel" id="panel-wallet">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><rect x="1.5" y="3.5" width="13" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 8.2h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Wallet</h2>
+        <span class="panel-tag">cVEIL · 6 decimals</span>
+      </div>
+      <label class="field-label" for="accountSelect">Simulated account</label>
+      <div class="account-grid" id="accountGrid" role="radiogroup" aria-label="Demo accounts"></div>
+      <div class="wallet-meta">
+        <div class="meta-row"><span>Address</span><code id="walletAddr">—</code></div>
+        <div class="meta-row"><span>Balance handle</span><code class="handle" id="balanceHandle">—</code></div>
+        <div class="meta-row"><span>Operator → SealedAuction</span><span id="operatorState" class="pill pill-off">not set</span></div>
+      </div>
+      <div class="balance-box">
+        <div>
+          <div class="balance-label">Encrypted balance</div>
+          <div class="balance-value" id="balanceValue">•••••• cVEIL</div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="decryptBalanceBtn">Decrypt my balance</button>
+      </div>
+      <p class="hint">Only the account owner holds the ACL grant for this handle. Switching accounts re-locks the view — nobody else can decrypt it.</p>
+    </section>
+
+    <!-- Mint -->
+    <section class="panel" id="panel-mint">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5v7M5.5 6.2c.6-.8 1.5-1.2 2.5-1.2 1.4 0 2.4.8 2.4 1.9 0 2.6-4.9 1.4-4.9 3.9 0 1.1 1.1 1.9 2.5 1.9 1 0 1.9-.4 2.5-1.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Faucet — mint cVEIL</h2>
+        <span class="panel-tag">cap 10,000</span>
+      </div>
+      <label class="field-label" for="mintAmount">Amount (cVEIL)</label>
+      <div class="input-row">
+        <input type="number" id="mintAmount" value="1000" min="1" max="10000" step="any">
+        <button class="btn btn-primary" id="mintBtn">Mint encrypted</button>
+      </div>
+      <p class="hint" id="mintHint">The amount is encrypted client-side (relayer SDK on testnet). On chain the cap is enforced homomorphically: <code>min(amount, 10,000)</code> under FHE — the minted value never appears in plaintext.</p>
+      <div class="cooldown" id="mintCooldown" hidden>Cooldown active — next mint in <span id="mintCooldownSecs">60</span>s</div>
+    </section>
+
+    <!-- Create auction -->
+    <section class="panel" id="panel-create">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Create sealed auction</h2>
+        <span class="panel-tag">seller = current account</span>
+      </div>
+      <label class="field-label" for="itemLabel">Item label (public)</label>
+      <input type="text" id="itemLabel" value="Confidential treasury lot #2" maxlength="64">
+      <div class="input-grid">
+        <div>
+          <label class="field-label" for="durationSecs">Duration (seconds)</label>
+          <input type="number" id="durationSecs" value="120" min="10" step="1">
+        </div>
+        <div>
+          <label class="field-label" for="reservePrice">Reserve price (cVEIL, encrypted)</label>
+          <input type="number" id="reservePrice" value="500" min="0" step="any">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="createBtn">Create auction — encrypt reserve</button>
+      <p class="hint">The reserve is submitted as an FHE ciphertext. Bidders cannot learn it, probe it, or see whether it has been met until the auction closes.</p>
+    </section>
+
+    <!-- BSC testnet -->
+    <section class="panel" id="panel-testnet">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8 13.5 5M8 8 2.5 5M8 8v6.2" stroke="currentColor" stroke-width="1.2"/></svg> BSC Testnet deployment</h2>
+        <span class="panel-tag">live mode</span>
+      </div>
+      <div class="meta-row"><span>Chain ID</span><code>97</code></div>
+      <div class="meta-row"><span>VeilToken (cVEIL)</span><code class="handle" id="tokenAddr">deployment pending</code></div>
+      <div class="meta-row"><span>SealedAuction</span><code class="handle" id="auctionAddr">deployment pending</code></div>
+      <div class="meta-row"><span>Explorer</span><a href="https://testnet.bscscan.com" target="_blank" rel="noopener">testnet.bscscan.com ↗</a></div>
+      <p class="hint" id="deployNote">Contract addresses are filled in by the deploy script (<code>DEPLOYMENT</code> in <code>app.js</code>). In live mode the Zama relayer SDK encrypts every input (mint amounts, reserves, bids) in the browser and produces the input proof the contracts verify — plaintext never leaves the client. This page runs the identical flow against the local mock FHE engine, so the demo works offline with zero funds at risk.</p>
+    </section>
+  </div>
+
+  <!-- ══════════════ CENTER COLUMN ══════════════ -->
+  <div class="col col-wide">
+
+    <!-- Auctions -->
+    <section class="panel" id="panel-auctions">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M3 12.5 11.5 4M9.5 2.5l4 4M4.5 10.5l-2 3 3-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Sealed auctions</h2>
+        <span class="panel-tag" id="auctionCountTag">0 auctions</span>
+      </div>
+      <p class="hint hint-top">While an auction is open the chain exposes only metadata: item, seller, bid count, deadline. Bid amounts, the current leader and the reserve are ciphertext handles — there is nothing to snipe, front-run or copy.</p>
+      <div id="auctionList" class="auction-list"></div>
+    </section>
+
+    <!-- Bid -->
+    <section class="panel" id="panel-bid">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M2.5 13.5h11M4 13.5V7.5l4-4 4 4v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 13.5v-3h2.4v3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg> Place sealed bid</h2>
+        <span class="panel-tag">cumulative escrow</span>
+      </div>
+      <label class="field-label" for="bidAuctionSelect">Auction</label>
+      <select id="bidAuctionSelect"></select>
+      <label class="field-label" for="bidAmount">Bid amount (cVEIL) — escrowed from your encrypted balance</label>
+      <div class="input-row">
+        <input type="number" id="bidAmount" value="650" min="0" step="any">
+        <button class="btn btn-primary" id="bidBtn">Encrypt &amp; place bid</button>
+      </div>
+      <div class="mybid-box" id="myBidBox">
+        <div class="meta-row"><span>Your escrow handle</span><code class="handle" id="myEscrowHandle">no bid yet</code></div>
+        <div class="meta-row"><span>Your total escrowed bid</span><span id="myEscrowValue">—</span></div>
+      </div>
+      <p class="hint"><strong>Top-up semantics:</strong> bids are cumulative. Each call escrows an additional encrypted amount and your ranking bid is your total escrow — a standing bid can only grow. Ranking runs under FHE (<code>gt</code> + <code>select</code>); strict <code>&gt;</code> means ties keep the earlier bidder. If your encrypted balance cannot cover the bid, the token silently escrows only what is available — solvency is enforced without revealing your balance, and the transfer never reverts (a revert would leak the comparison).</p>
+    </section>
+
+    <!-- Results -->
+    <section class="panel" id="panel-results">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M4 2.5h8V6a4 4 0 0 1-8 0Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 3.5H2.2a1.8 1.8 0 0 0 1.9 2.4M12 3.5h1.8a1.8 1.8 0 0 1-1.9 2.4M8 10v2.2M5.5 13.8h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Close, decrypt &amp; settle</h2>
+        <span class="panel-tag">winner-only disclosure</span>
+      </div>
+      <div id="resultsBody">
+        <p class="hint">When the countdown ends, anyone can close the auction. Closing marks exactly three handles publicly decryptable — the winning bid, the winner index and the reserve. Every losing bid stays encrypted forever. Settlement verifies the KMS decryption proof on chain, pays the seller the encrypted winning amount and refunds every losing escrow.</p>
+        <div id="resultsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ══════════════ RIGHT COLUMN ══════════════ -->
+  <div class="col">
+
+    <!-- Agent desk -->
+    <section class="panel" id="panel-agent">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><rect x="2.5" y="5" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5V2.8M8 2.8h.01M5.5 9h.01M10.5 9h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6 11.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Agent desk</h2>
+        <span class="pill pill-off" id="agentStatus">idle</span>
+      </div>
+      <p class="hint hint-top">An autonomous bidding agent trades for the current account. Its strategy stays on the desk — the chain only ever sees ciphertext handles.</p>
+      <label class="field-label" for="agentAuctionSelect">Target auction</label>
+      <select id="agentAuctionSelect"></select>
+      <div class="input-grid">
+        <div>
+          <label class="field-label" for="agentMax">Max price (cVEIL)</label>
+          <input type="number" id="agentMax" value="900" min="0" step="any">
+        </div>
+        <div>
+          <label class="field-label" for="agentBudget">Budget cap (cVEIL)</label>
+          <input type="number" id="agentBudget" value="900" min="0" step="any">
+        </div>
+        <div>
+          <label class="field-label" for="agentIncrement">Increment %</label>
+          <input type="number" id="agentIncrement" value="12" min="1" max="100" step="any">
+        </div>
+        <div>
+          <label class="field-label" for="agentInterval">Interval (seconds)</label>
+          <input type="number" id="agentInterval" value="6" min="2" step="1">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="agentStartBtn">Start agent</button>
+        <button class="btn btn-outline" id="agentStopBtn" disabled>Stop</button>
+      </div>
+      <div class="agent-log" id="agentLog" aria-live="polite">
+        <div class="log-empty">Agent log is empty. Start the agent to watch it reason about sealed bids it cannot see.</div>
+      </div>
+      <p class="hint">The agent cannot observe rival bids — nobody can. It escalates its own escrow in steps toward its max price while the auction is open, then stops. Its private log shows its own amounts; the chain explorer below shows only handles.</p>
+    </section>
+
+    <!-- Auditor -->
+    <section class="panel" id="panel-auditor">
+      <div class="panel-head">
+        <h2><svg viewBox="0 0 16 16" class="ic"><path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> Auditor — selective disclosure</h2>
+        <span class="panel-tag">FHE ACL</span>
+      </div>
+      <p class="hint hint-top">Privacy does not mean unauditable. Disclosure is granular, opt-in and enforced by the FHE access-control list — not by trusting a server.</p>
+      <div class="auditor-block">
+        <h3>1 · My balance → auditor</h3>
+        <p class="hint">Grant the Auditor account decryption rights for <em>your</em> balance handle only. Grants are persistent under the Zama ACL model and cannot be revoked — the UI says so before you sign.</p>
+        <button class="btn btn-outline btn-block" id="grantBalanceBtn">Grant auditor view of my balance</button>
+        <div id="balanceGrants" class="grant-list"></div>
+      </div>
+      <div class="auditor-block">
+        <h3>2 · Aggregate supply → auditor</h3>
+        <p class="hint">The token admin can disclose the encrypted <em>total supply</em> alone. The auditor learns the aggregate — individual balances stay locked. Switch to Seller (admin) to grant, then to Auditor to read.</p>
+        <button class="btn btn-outline btn-block" id="grantAggregateBtn">Admin: grant aggregate view</button>
+        <div class="meta-row"><span>Total supply handle</span><code class="handle" id="supplyHandle">—</code></div>
+        <div class="balance-box balance-box-sm">
+          <div>
+            <div class="balance-label">Total supply (auditor view)</div>
+            <div class="balance-value" id="supplyValue">•••••• cVEIL</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="decryptSupplyBtn">Decrypt</button>
+        </div>
+        <div id="supplyMsg" class="hint"></div>
+      </div>
+      <div class="auditor-block">
+        <h3>Auditor's desk</h3>
+        <p class="hint">What the Auditor account can decrypt right now. Anything not granted renders as a locked handle.</p>
+        <div id="auditorDesk"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ══════════════ CHAIN EXPLORER ══════════════ -->
+<section class="panel explorer" id="panel-explorer">
+  <div class="panel-head">
+    <h2><svg viewBox="0 0 16 16" class="ic"><path d="M2 5.5h12M2 10.5h12M5.5 2.5v11M10.5 2.5v11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Chain view — what an observer actually sees</h2>
+    <span class="panel-tag">handles only · zero plaintext amounts</span>
+  </div>
+  <p class="hint hint-top">Every “on-chain” event below carries only addresses, event names and opaque 32-byte ciphertext handles. Scan the whole log: there is no bid amount, no balance and no reserve anywhere in it. That is the product.</p>
+  <div class="explorer-head">
+    <span>Block</span><span>Tx</span><span>Event</span><span>Payload (handles)</span>
+  </div>
+  <div class="explorer-body" id="explorerBody"></div>
+</section>
+
+<footer class="footer">
+  <span>VeilDesk · Zama FHEVM (FHE) on BNB Smart Chain testnet · cVEIL is a worthless test token</span>
+  <span>Sealed bids · encrypted reserves · winner-only disclosure · granular auditor ACL</span>
+</footer>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

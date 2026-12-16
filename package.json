@@ -1,0 +1,38 @@
+{
+  "name": "veildesk",
+  "version": "1.0.0",
+  "description": "VeilDesk — confidential agent treasury and sealed-bid trading desk on the Zama Protocol (BSC testnet)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "hardhat test",
+    "test:agent": "mocha --require ts-node/register agent/test/*.test.ts",
+    "backtest": "ts-node agent/src/backtest.ts --scenarios 200 --seed 42",
+    "agent": "ts-node agent/src/agent.ts --max-price 500 --budget 500",
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.ts --network bscTestnet",
+    "proof:local": "hardhat run scripts/proof-local.ts --network localhost",
+    "e2e:testnet": "ts-node scripts/e2e-testnet.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@fhevm/hardhat-plugin": "^0.4.2",
+    "@fhevm/solidity": "^0.11.1",
+    "@nomicfoundation/hardhat-chai-matchers": "^2.1.2",
+    "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@openzeppelin/contracts": "^5.6.1",
+    "@types/node": "^26.6.12",
+    "@zama-fhe/relayer-sdk": "^0.4.1",
+    "chai": "^4.5.0",
+    "dotenv": "^18.0.10",
+    "ethers": "^6.17.0",
+    "hardhat": "^2.30.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
