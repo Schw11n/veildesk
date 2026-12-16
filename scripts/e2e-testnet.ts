@@ -84,10 +84,10 @@ async function main() {
 
   for (const b of bidders) {
     const bal = await provider.getBalance(b.address);
-    if (bal < ethers.parseEther("0.01")) {
-      const tx = await deployer.sendTransaction({ to: b.address, value: ethers.parseEther("0.02") });
+    if (bal < ethers.parseEther("0.001")) {
+      const tx = await deployer.sendTransaction({ to: b.address, value: ethers.parseEther("0.0015") });
       await tx.wait();
-      say(`Funded bidder ${b.address} with 0.02 tBNB (tx ${tx.hash})`);
+      say(`Funded bidder ${b.address} with 0.0015 tBNB (tx ${tx.hash})`);
     }
   }
 

@@ -1,0 +1,22 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "deployer": "0x07C6044d54ef28DB0d548b08d2e8d7382C6E66DC",
+  "deployedAt": "2026-12-16T04:38:46.171Z",
+  "contracts": {
+    "VeilToken": {
+      "address": "0xa5723D3FAE55D2228e553B7A3f94BA961e49C8F9",
+      "txHash": "0x061460842e884d2b9ed37979b72ca8dd70dfe0cbfcd0cf9105d172f1853b9638"
+    },
+    "SealedAuction": {
+      "address": "0xc9D28BB5234c3D2755cd3A69D9a2581363aeA366",
+      "txHash": "0xf64172096e9d0662e3cb7307601273b99aa53694eb43970422ddecad0fed0e96"
+    }
+  },
+  "zamaBscTestnet": {
+    "acl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+    "fhevmExecutor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
+    "kmsVerifier": "0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB",
+    "relayerUrl": "https://relayer.testnet.zama.org"
+  }
+}

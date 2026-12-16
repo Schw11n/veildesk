@@ -22,8 +22,8 @@
 // ── Deployment config (filled by scripts/deploy on BSC testnet, chain 97) ──
 const DEPLOYMENT = {
   chainId: 97,
-  token: "",    // VeilToken (cVEIL) address — deploy script writes this
-  auction: "",  // SealedAuction address — deploy script writes this
+  token: "0xa5723D3FAE55D2228e553B7A3f94BA961e49C8F9",    // VeilToken (cVEIL) address — deploy script writes this
+  auction: "0xc9D28BB5234c3D2755cd3A69D9a2581363aeA366",  // SealedAuction address — deploy script writes this
   explorer: "https://testnet.bscscan.com",
 };
 
