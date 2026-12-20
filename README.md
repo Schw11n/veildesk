@@ -108,12 +108,21 @@ flowchart LR
 
 | Network | VeilToken | SealedAuction |
 | --- | --- | --- |
-| BSC testnet (97) | _deployment pending faucet funding — see below_ | _deployment pending_ |
+| BSC testnet (97) | [`0xa5723D3FAE55D2228e553B7A3f94BA961e49C8F9`](https://testnet.bscscan.com/address/0xa5723D3FAE55D2228e553B7A3f94BA961e49C8F9) | [`0xc9D28BB5234c3D2755cd3A69D9a2581363aeA366`](https://testnet.bscscan.com/address/0xc9D28BB5234c3D2755cd3A69D9a2581363aeA366) |
 
-The deployer wallet (`0x07C6044d54ef28DB0d548b08d2e8d7382C6E66DC`) is
-ready; deployment is a single command once it holds free faucet tBNB
-(see *Deploy*). Local proof of the identical flow:
-[`docs/confidentiality-proof-local.md`](docs/confidentiality-proof-local.md).
+Deployed 2026-12-16 from `0x07C6044d54ef28DB0d548b08d2e8d7382C6E66DC`
+(free faucet tBNB only). The full on-chain confidentiality proof —
+three sealed bids (200/450/300 cVEIL) as ciphertext handles,
+winner-only decryption, settlement with the KMS proof verified
+on-chain (tx
+[`0x36768fe5…`](https://testnet.bscscan.com/tx/0x36768fe5704e86093cecb6ecca4b7a2c8d48cc63b33acf5edc15ba85886d84a2))
+— is transcribed in
+[`docs/confidentiality-proof.md`](docs/confidentiality-proof.md);
+deployment record in
+[`deployments/bscTestnet-97.json`](deployments/bscTestnet-97.json).
+Live demo: https://schw11n.github.io/veildesk/ (guided tour, no
+wallet needed; the identical flow runs against the local mock FHE
+engine, labelled in the UI).
 
 ## Run it
 
@@ -137,8 +146,11 @@ cd frontend && ./serve.sh     # http://localhost:8080
 
 ## Deploy (BSC testnet)
 
-1. Fund the deployer address with free tBNB from any faucet
-   (official: https://www.bnbchain.org/en/testnet-faucet).
+The contracts above are already deployed; to redeploy from scratch:
+
+1. Fund a deployer address with free tBNB from any faucet
+   (official: https://www.bnbchain.org/en/testnet-faucet) and set
+   `DEPLOYER_PRIVATE_KEY` in `.env` (see `.env.example`).
 2. `./scripts/fund-and-deploy.sh` — deploys both contracts, patches the
    frontend config, and runs the end-to-end proof
    (`docs/confidentiality-proof.md`) with tx hashes and ciphertext
